@@ -15,7 +15,7 @@
   ],
   "frameEnabled": false,
   "frameThickness": 8,
-  "pinnedOnStartup": true,
+  "pinnedOnStartup": false,
   "hoverToReveal": true,
   "hoverRegionHeight": 8,
   "showPinButton": true,

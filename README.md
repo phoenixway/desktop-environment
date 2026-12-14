@@ -9,6 +9,7 @@
 | [Температура на панелі](mods/bar-weather-temperature/README.md) | Температура поряд з іконкою погоди |
 | [Годинник у центрі](mods/center-clock/README.md) | Штатний годинник у центральній області без прев’ю сповіщень |
 | [Кнопка дашборда](mods/dashboard-button/README.md) | Кнопка перед живленням, яке лишається крайнім праворуч |
+| [Максимальна частота](mods/native-refresh/README.md) | Найбільша доступна частота у поточній роздільній здатності кожного монітора |
 
 ## Встановлення
 
@@ -17,6 +18,12 @@
 3. У [profiles/ambxst/config](profiles/ambxst/config) лежать окремі домени налаштувань. За потреби скопіюйте вибрані JSON до `~/.config/ambxst/config/` із резервною копією своїх файлів. Зовнішні зміни файлів краще робити, коли Ambxst зупинено.
 4. Встановіть потрібні каталоги з `mods/` через **Settings → Mods** → встановлення з локального каталогу або командою `ambxst mods install /absolute/path/to/this/repo/mods/<name>`. Увімкніть вибрані моди, виконайте `ambxst mods check-compatibility` і перезапустіть Ambxst. Початкова перевірена версія Ambxst — 1.4.2. Плагіни можуть потребувати адаптації після оновлення.
 5. Папку шпалер можна задати в налаштуваннях теми Ambxst, наприклад `~/Pictures`. Окремі режими заповнення задаються в налаштуваннях мода. [Приклад режимів](profiles/ambxst/wallpaper-fill.example.json) відображає два монітори цієї конфігурації.
+
+Для мода частоти також скопіюйте [Lua-хук](profiles/clean/ambxst-monitor-policy.lua)
+поруч із конфігом Hyprland. Щоб знімати екран клавішею **Print Screen**,
+встановіть її в **Settings → Binds → Ambxst → Screenshot Keybind**.
+[Приклад прив’язки](profiles/ambxst/screenshot-bind.example.json) відповідає
+полю `ambxst.system.screenshot` у `~/.config/ambxst/binds.json`.
 
 [Перемикання профілів](docs/profile-switching.md) розраховане на два вже підготовлені набори. Звичайне встановлення clean його не потребує. Вихідний приватний форк та дані застосунків у ці файли не включені.
 

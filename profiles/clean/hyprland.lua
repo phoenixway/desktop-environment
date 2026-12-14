@@ -28,10 +28,22 @@ hl.on("hyprland.shutdown", function()
     os.execute("ambxst quit >/dev/null 2>&1")
 end)
 
+local monitorRules = {
+    [""] = { output = "", mode = "preferred", position = "auto", scale = 1 },
+    ["DP-6"] = { output = "DP-6", mode = "2560x1080@99.94", position = "0x0", scale = 1 },
+    ["DP-8"] = { output = "DP-8", mode = "1920x1080@60", position = "2560x0", scale = 1, transform = 1 },
+}
+hl.monitor(monitorRules[""])
+hl.monitor(monitorRules["DP-6"])
+hl.monitor(monitorRules["DP-8"])
+
+local configRoot = os.getenv("XDG_CONFIG_HOME") or home .. "/.config"
+local monitorPolicy = loadfile(configRoot .. "/hypr/ambxst-monitor-policy.lua")
+if monitorPolicy then
+    monitorPolicy()(hl, monitorRules)
+end
+
 -- Hardware and recovery shortcuts are independent of the shell.
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
-hl.monitor({ output = "DP-6", mode = "2560x1080@99.94", position = "0x0", scale = 1 })
-hl.monitor({ output = "DP-8", mode = "1920x1080@60", position = "2560x0", scale = 1, transform = 1 })
 hl.config({ input = { kb_layout = "us,ua", kb_options = "grp:caps_toggle" } })
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
 hl.bind("SUPER + SHIFT + ESCAPE", hl.dsp.exit())
