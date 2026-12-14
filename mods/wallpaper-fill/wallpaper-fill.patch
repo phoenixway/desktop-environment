@@ -1,0 +1,51 @@
+diff --git a/modules/widgets/dashboard/wallpapers/Wallpaper.qml b/modules/widgets/dashboard/wallpapers/Wallpaper.qml
+index e830322a1c54245544ce57f78968e5ba9a698c3d..d24c6eaaea08f332a1e99f9e5092695efae5c005 100644
+--- a/modules/widgets/dashboard/wallpapers/Wallpaper.qml
++++ b/modules/widgets/dashboard/wallpapers/Wallpaper.qml
+@@ -22,7 +22,24 @@
+     WlrLayershell.namespace: "ambxst:wallpaper"
+     exclusionMode: ExclusionMode.Ignore
+ 
+-    color: "transparent"
++    color: fitDesktopWallpaper ? "black" : "transparent"
++
++    property var wallpaperFillSettings: ({})
++    readonly property bool fitDesktopWallpaper: {
++        const key = { "DP-6": "modeDp6", "DP-8": "modeDp8" }[currentScreenName];
++        const mode = key ? wallpaperFillSettings[key] : undefined;
++        if (mode === "fit" || mode === "fill")
++            return mode === "fit";
++        return wallpaperFillSettings.mode === "fit";
++    }
++
++    Connections {
++        target: ModsService
++        function onSettingChanged(modId, key, value) {
++            if (modId === "local.wallpaper-fill")
++                wallpaper.wallpaperFillSettings = Object.assign({}, wallpaper.wallpaperFillSettings, { [key]: value });
++        }
++    }
+ 
+     property string wallpaperDir: expandTilde(wallpaperConfig.adapter.wallPath)
+     property string fallbackDir: decodeURIComponent(Qt.resolvedUrl("../../../../assets/wallpapers_example").toString().replace("file://", ""))
+@@ -466,6 +483,10 @@
+     }
+ 
+     Component.onCompleted: {
++        ModsService.getSettings("local.wallpaper-fill", (settings, error) => {
++            if (!error)
++                wallpaper.wallpaperFillSettings = settings?.values ?? ({});
++        });
+         if (currentScreenName)
+             GlobalStates.screenWallpapers[currentScreenName] = wallpaper;
+ 
+@@ -1204,7 +1225,8 @@
+                     id: rawImage
+                     anchors.fill: parent
+                     source: parent.sourceFile ? "file://" + parent.sourceFile : ""
+-                    fillMode: Image.PreserveAspectCrop
++                    fillMode: wallpaper.fitDesktopWallpaper
++                        ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+                     asynchronous: true
+                     smooth: true
+                     sourceSize.width: wallpaper.width

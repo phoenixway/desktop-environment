@@ -1,0 +1,272 @@
+diff --git a/modules/notch/NotchContent.qml b/modules/notch/NotchContent.qml
+index b9092cf6e02e847f4f653885af17c3b28df4fa5f..f54a85423a9cd49fc2f56af7c0e68187afef9f47 100644
+--- a/modules/notch/NotchContent.qml
++++ b/modules/notch/NotchContent.qml
+@@ -1,10 +1,11 @@
+ import QtQuick
++import QtQuick.Layouts
+ import QtQuick.Effects
+ import Quickshell
+ import Quickshell.Io
+ import qs.modules.globals
+ import qs.modules.theme
+-import qs.modules.widgets.defaultview
++import qs.modules.bar.clock
+ import qs.modules.widgets.dashboard
+ import qs.modules.widgets.powermenu
+ import qs.modules.widgets.tools
+@@ -13,7 +14,6 @@
+ import qs.modules.widgets.launcher
+ import qs.modules.bar.workspaces
+ import qs.config
+-import "./NotchNotificationView.qml"
+ 
+ Item {
+     id: root
+@@ -79,7 +79,6 @@
+ 
+     // Notch state properties
+     readonly property bool screenNotchOpen: screenVisibilities ? (screenVisibilities.launcher || screenVisibilities.dashboard || screenVisibilities.powermenu || screenVisibilities.tools) : false
+-    readonly property bool hasActiveNotifications: Notifications.popupList.length > 0
+ 
+     // Hover state with delay to prevent flickering
+     property bool hoverActive: false
+@@ -92,7 +91,7 @@
+         // If keepHidden is true, ONLY show on interaction
+         // UNLESS notch and bar are on same side (e.g. both top), then keepHidden is IGNORED for sync consistency
+         if (((Config.notch && Config.notch.keepHidden !== undefined) ? Config.notch.keepHidden : false) && barPosition !== notchPosition) {
+-            return (screenNotchOpen || hasActiveNotifications || ((Config.notch?.hoverToReveal ?? true) && hoverActive) || barHoverActive);
++            return (screenNotchOpen || ((Config.notch?.hoverToReveal ?? true) && hoverActive) || barHoverActive);
+         }
+ 
+         // If fullscreen and bar is NOT available on fullscreen, hard-hide the notch too
+@@ -106,7 +105,7 @@
+         
+         // Show on interaction (hover, open, notifications)
+         // This works even in fullscreen, ensuring hover always works
+-        if (screenNotchOpen || hasActiveNotifications || ((Config.notch?.hoverToReveal ?? true) && hoverActive) || barHoverActive) {
++        if (screenNotchOpen || ((Config.notch?.hoverToReveal ?? true) && hoverActive) || barHoverActive) {
+             return true;
+         }
+         
+@@ -140,10 +139,26 @@
+     // The hitbox for the mask
+     readonly property Item notchHitbox: root.reveal ? notchRegionContainer : notchHoverRegion
+ 
+-    // Default view component - user@host text
+     Component {
+         id: defaultViewComponent
+-        DefaultView {}
++
++        Item {
++            implicitWidth: centerClock.width
++            implicitHeight: centerClock.height
++
++            Clock {
++                id: centerClock
++                anchors.centerIn: parent
++                width: Layout.preferredWidth
++                height: Layout.preferredHeight
++                layerEnabled: false
++                radius: Config.roundness
++                bar: QtObject {
++                    readonly property string orientation: "horizontal"
++                    readonly property string barPosition: root.notchPosition
++                }
++            }
++        }
+     }
+ 
+     // Persistent views to avoid creation lag when opening the notch
+@@ -189,12 +204,6 @@
+         sourceComponent: Component { ToolsMenuView { visible: false } }
+     }
+ 
+-    // Notification view component
+-    Component {
+-        id: notificationViewComponent
+-        NotchNotificationView {}
+-    }
+-
+     // Hover region for detecting mouse when notch is hidden (doesn't block clicks)
+     Item {
+         id: notchHoverRegion
+@@ -224,8 +233,8 @@
+     Item {
+         id: notchRegionContainer
+         
+-        width: Math.max(notchAnimationContainer.width, notificationPopupContainer.visible ? notificationPopupContainer.width : 0)
+-        height: notchAnimationContainer.height + (notificationPopupContainer.visible ? notificationPopupContainer.height + notificationPopupContainer.anchors.topMargin : 0)
++        width: notchAnimationContainer.width
++        height: notchAnimationContainer.height
+ 
+         x: (parent.width - width) / 2
+         y: root.notchPosition === "top" ? 0 : parent.height - height
+@@ -296,7 +305,6 @@
+                 dashboardViewComponent: null
+                 powermenuViewComponent: null
+                 toolsMenuViewComponent: null
+-                notificationViewComponent: notificationViewComponent
+                 visibilities: root.screenVisibilities
+ 
+                 // Handle global keyboard events
+@@ -309,112 +317,6 @@
+             }
+         }
+ 
+-        // Popup de notificaciones debajo del notch
+-        StyledRect {
+-            id: notificationPopupContainer
+-            variant: "bg"
+-            anchors.top: root.notchPosition === "top" ? notchAnimationContainer.bottom : undefined
+-            anchors.bottom: root.notchPosition === "bottom" ? notchAnimationContainer.top : undefined
+-            anchors.horizontalCenter: parent.horizontalCenter
+-            anchors.topMargin: root.notchPosition === "top" ? 4 : 0
+-            anchors.bottomMargin: root.notchPosition === "bottom" ? 4 : 0
+-            
+-            width: Math.round(popupHovered ? 420 + 48 : 320 + 48)
+-            height: shouldShowNotificationPopup ? (popupHovered ? notificationPopup.implicitHeight + 32 : notificationPopup.implicitHeight + 32) : 0
+-            clip: false
+-            visible: height > 0
+-            z: 999
+-            radius: Styling.radius(20)
+-
+-            // Apply same reveal animation as notch
+-            opacity: root.reveal ? 1 : 0
+-            Behavior on opacity {
+-                enabled: Config.animDuration > 0
+-                NumberAnimation {
+-                    duration: Config.animDuration / 2
+-                    easing.type: Easing.OutCubic
+-                }
+-            }
+-
+-            transform: Translate {
+-                y: {
+-                    if (root.reveal) return 0;
+-                    if (root.notchPosition === "top")
+-                        return -(notchContainer.height + 16);
+-                    else
+-                        return (notchContainer.height + 16);
+-                }
+-                Behavior on y {
+-                    enabled: Config.animDuration > 0
+-                    NumberAnimation {
+-                        duration: Config.animDuration / 2
+-                        easing.type: Easing.OutCubic
+-                    }
+-                }
+-            }
+-
+-            layer.enabled: true
+-            layer.effect: Shadow {}
+-
+-            property bool popupHovered: false
+-
+-            readonly property bool shouldShowNotificationPopup: {
+-                // Mostrar solo si hay notificaciones y el notch esta expandido
+-                if (!root.hasActiveNotifications || !root.screenNotchOpen)
+-                    return false;
+-
+-                // NO mostrar si estamos en el launcher (widgets tab con currentTab === 0)
+-                if (screenVisibilities.dashboard) {
+-                    // Solo ocultar si estamos en el widgets tab (dashboard tab 0) Y mostrando el launcher (widgetsTab index 0)
+-                    return !(GlobalStates.dashboardCurrentTab === 0 && GlobalStates.widgetsTabCurrentIndex === 0);
+-                }
+-
+-                return true;
+-            }
+-
+-            Behavior on width {
+-                enabled: Config.animDuration > 0
+-                NumberAnimation {
+-                    duration: Config.animDuration
+-                    easing.type: Easing.OutBack
+-                    easing.overshoot: 1.2
+-                }
+-            }
+-
+-            Behavior on height {
+-                enabled: Config.animDuration > 0
+-                NumberAnimation {
+-                    duration: Config.animDuration
+-                    easing.type: Easing.OutQuart
+-                }
+-            }
+-
+-            HoverHandler {
+-                id: popupHoverHandler
+-                enabled: notificationPopupContainer.shouldShowNotificationPopup
+-
+-                onHoveredChanged: {
+-                    notificationPopupContainer.popupHovered = hovered;
+-                }
+-            }
+-
+-            NotchNotificationView {
+-                id: notificationPopup
+-                anchors.fill: parent
+-                anchors.margins: 16
+-                visible: notificationPopupContainer.shouldShowNotificationPopup
+-                opacity: visible ? 1 : 0
+-                notchHovered: notificationPopupContainer.popupHovered
+-
+-                Behavior on opacity {
+-                    enabled: Config.animDuration > 0
+-                    NumberAnimation {
+-                        duration: Config.animDuration
+-                        easing.type: Easing.OutQuart
+-                    }
+-                }
+-            }
+-        }
+     }
+ 
+     // Single source of truth for the notch stack: every visibility change
+diff --git a/modules/notch/Notch.qml b/modules/notch/Notch.qml
+index 28e30cf5837d1864d6b22cc5a2a5c9b160707df4..b9a1a138d526fae377da5a9744e4ba954259527f 100644
+--- a/modules/notch/Notch.qml
++++ b/modules/notch/Notch.qml
+@@ -43,7 +43,7 @@
+     // Screen-specific visibility properties passed from parent
+     property var visibilities
+     readonly property bool screenNotchOpen: visibilities ? (visibilities.launcher || visibilities.dashboard || visibilities.powermenu || visibilities.tools) : false
+-    readonly property bool hasActiveNotifications: Notifications.popupList.length > 0
++    readonly property bool hasActiveNotifications: notificationViewComponent !== null && Notifications.popupList.length > 0
+ 
+     property int defaultHeight: Config.showBackground ? (screenNotchOpen || hasActiveNotifications ? Math.max(stackContainer.height, 44) : 44) : (screenNotchOpen || hasActiveNotifications ? Math.max(stackContainer.height, 40) : 40)
+     property int islandHeight: screenNotchOpen || hasActiveNotifications ? Math.max(stackContainer.height, 36) : 36
+diff --git a/modules/bar/BarContent.qml b/modules/bar/BarContent.qml
+index c8bd6e5edb9d7949d989ebcb93e92d66ad8a950b..9c256b5d8a6d2da83db947cb43c63b2da2ebcf9b 100644
+--- a/modules/bar/BarContent.qml
++++ b/modules/bar/BarContent.qml
+@@ -545,14 +545,6 @@
+                             endRadius: root.innerRadius
+                         }
+ 
+-                        Clock {
+-                            id: clockComponent
+-                            bar: root
+-                            layerEnabled: root.shadowsEnabled
+-                            startRadius: root.innerRadius
+-                            endRadius: root.innerRadius
+-                        }
+-
+                         PowerButton {
+                             id: powerButton
+                             startRadius: root.innerRadius
+@@ -752,14 +744,6 @@
+                             endRadius: root.innerRadius
+                         }
+ 
+-                        Clock {
+-                            id: clockComponentVert
+-                            bar: root
+-                            layerEnabled: root.shadowsEnabled
+-                            startRadius: root.innerRadius
+-                            endRadius: root.innerRadius
+-                        }
+-
+                         PowerButton {
+                             id: powerButtonVert
+                             Layout.preferredHeight: 36

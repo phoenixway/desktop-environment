@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 1,
+  "id": "local.center-clock",
+  "name": "Годинник у центрі",
+  "version": "1.0.0",
+  "description": "Переносить годинник у центр панелі й прибирає спливаючі прев’ю сповіщень.",
+  "author": "Local",
+  "license": "AGPL-3.0-only",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.4.2 <1.5.0",
+    "testedBaseCommits": ["bbef2ed289b60f5730f3c3e04d6c72a610efae69"]
+  },
+  "operations": [
+    {
+      "type": "patch",
+      "source": "center-clock.patch"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "fields": [
+    {
+      "key": "mode",
+      "label": "Загальний режим",
+      "type": "enum",
+      "default": "fill",
+      "restartRequired": false,
+      "options": [
+        {
+          "label": "Заповнити (з обрізанням)",
+          "value": "fill"
+        },
+        {
+          "label": "Умістити (ціле зображення)",
+          "value": "fit"
+        }
+      ]
+    },
+    {
+      "key": "modeDp6",
+      "label": "DP-6 · LG",
+      "type": "enum",
+      "default": "inherit",
+      "restartRequired": false,
+      "options": [
+        {
+          "label": "Як у загальному режимі",
+          "value": "inherit"
+        },
+        {
+          "label": "Заповнити (з обрізанням)",
+          "value": "fill"
+        },
+        {
+          "label": "Умістити (ціле зображення)",
+          "value": "fit"
+        }
+      ]
+    },
+    {
+      "key": "modeDp8",
+      "label": "DP-8 · Dell (портретний)",
+      "type": "enum",
+      "default": "inherit",
+      "restartRequired": false,
+      "options": [
+        {
+          "label": "Як у загальному режимі",
+          "value": "inherit"
+        },
+        {
+          "label": "Заповнити (з обрізанням)",
+          "value": "fill"
+        },
+        {
+          "label": "Умістити (ціле зображення)",
+          "value": "fit"
+        }
+      ]
+    }
+  ]
+}

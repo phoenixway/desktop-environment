@@ -1,0 +1,2 @@
+# Unified diffs prefix blank context lines with a space.
+mods/**/*.patch whitespace=-blank-at-eol

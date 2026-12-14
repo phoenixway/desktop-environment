@@ -1,0 +1,45 @@
+diff --git a/modules/bar/BarContent.qml b/modules/bar/BarContent.qml
+index c8bd6e5edb9d7949d989ebcb93e92d66ad8a950b..3cf9a5679ce0a6962ab7779df2db08742b021005 100644
+--- a/modules/bar/BarContent.qml
++++ b/modules/bar/BarContent.qml
+@@ -23,6 +23,13 @@
+     id: root
+ 
+     required property ShellScreen screen
++
++    component DashboardPanelButton: ToggleButton {
++        buttonIcon: Icons.widgets
++        tooltipText: "Дашборд"
++        Accessible.name: tooltipText
++        onToggle: () => GlobalShortcuts.toggleDashboardTab(0)
++    }
+ 
+     property string barPosition: (Config.bar && Config.bar.position !== undefined && ["top", "bottom", "left", "right"].includes(Config.bar.position) ? Config.bar.position : "top")
+     property string orientation: barPosition === "left" || barPosition === "right" ? "vertical" : "horizontal"
+@@ -553,6 +560,12 @@
+                             endRadius: root.innerRadius
+                         }
+ 
++                        DashboardPanelButton {
++                            startRadius: root.innerRadius
++                            endRadius: root.innerRadius
++                            enableShadow: root.shadowsEnabled
++                        }
++
+                         PowerButton {
+                             id: powerButton
+                             startRadius: root.innerRadius
+@@ -760,6 +773,13 @@
+                             endRadius: root.innerRadius
+                         }
+ 
++                        DashboardPanelButton {
++                            startRadius: root.innerRadius
++                            endRadius: root.innerRadius
++                            vertical: true
++                            enableShadow: root.shadowsEnabled
++                        }
++
+                         PowerButton {
+                             id: powerButtonVert
+                             Layout.preferredHeight: 36

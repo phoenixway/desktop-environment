@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 1,
+  "id": "local.bar-weather-temperature",
+  "name": "Температура на панелі",
+  "version": "1.0.0",
+  "description": "Показує поточну температуру біля іконки погоди на панелі Ambxst.",
+  "author": "Local",
+  "license": "AGPL-3.0-only",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.4.2 <1.5.0",
+    "testedBaseCommits": ["bbef2ed289b60f5730f3c3e04d6c72a610efae69"]
+  },
+  "operations": [
+    {
+      "type": "patch",
+      "source": "bar-weather-temperature.patch"
+    }
+  ]
+}

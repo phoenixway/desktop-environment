@@ -1,0 +1,76 @@
+diff --git a/modules/services/GlobalShortcuts.qml b/modules/services/GlobalShortcuts.qml
+index 894ec7b9fc0bbb32c760b64c9417e97c0cfbc471..b0b7dc61e5341fc0ee79262e3779f63f1be01d32 100644
+--- a/modules/services/GlobalShortcuts.qml
++++ b/modules/services/GlobalShortcuts.qml
+@@ -6,6 +6,7 @@
+ import qs.modules.services
+ import qs.config
+ 
++import Quickshell
+ import Quickshell.Io
+ 
+ QtObject {
+@@ -18,6 +19,11 @@
+     // is not exported to the compositor session.
+     readonly property string ipcDir: "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+     readonly property string ipcName: "ambxst_ipc.pipe"
++
++    property Process vicinaeServer: Process {
++        command: ["/usr/bin/sh", "-c", "/usr/bin/vicinae ping >/dev/null 2>&1 || exec /usr/bin/vicinae server"]
++        running: true
++    }
+ 
+     // High-performance Pipe Listener (Daemon mode)
+     property Process pipeListener: Process {
+@@ -155,17 +161,8 @@
+     }
+ 
+     function toggleLauncher() {
+-        const isActive = Visibilities.currentActiveModule === "launcher";
+-        if (isActive && GlobalStates.widgetsTabCurrentIndex === 0 && GlobalStates.launcherSearchText === "") {
+-            Visibilities.setActiveModule("");
+-        } else {
+-            GlobalStates.widgetsTabCurrentIndex = 0;
+-            GlobalStates.launcherSearchText = "";
+-            GlobalStates.launcherSelectedIndex = -1;
+-            if (!isActive) {
+-                Visibilities.setActiveModule("launcher");
+-            }
+-        }
++        Visibilities.setActiveModule("");
++        Quickshell.execDetached(["/usr/bin/vicinae", "toggle"]);
+     }
+ 
+     function toggleLauncherWithPrefix(tabIndex, prefix) {
+diff --git a/modules/widgets/dashboard/LauncherButton.qml b/modules/widgets/dashboard/LauncherButton.qml
+index 6efef1d89dcd66cd916a0417890b6541c10690d9..75b6e0599c1910a8f1c9a10b54c7a008f07a4f1a 100644
+--- a/modules/widgets/dashboard/LauncherButton.qml
++++ b/modules/widgets/dashboard/LauncherButton.qml
+@@ -1,23 +1,17 @@
+ import QtQuick
+-import qs.modules.globals
++import Quickshell
+ import qs.modules.services
+ import qs.config
+ import qs.modules.components
+ 
+ ToggleButton {
+-    buttonIcon: Config.bar.launcherIcon || Qt.resolvedUrl("../../../assets/ambxst/ambxst-icon.svg").toString().replace("file://", "")
++    buttonIcon: Config.bar.launcherIcon || Quickshell.iconPath("vicinae")
+     iconTint: Config.bar.launcherIconTint
+     iconFullTint: Config.bar.launcherIconFullTint
+     iconSize: Config.bar.launcherIconSize
+-    tooltipText: I18n.t("bar.tooltip.launcher")
++    tooltipText: "Vicinae"
+ 
+     onToggle: function () {
+-        if (GlobalStates.launcherOpen) {
+-            GlobalStates.clearLauncherState();
+-            Visibilities.setActiveModule("");
+-        } else {
+-            GlobalStates.clearLauncherState();
+-            Visibilities.setActiveModule("launcher");
+-        }
++        GlobalShortcuts.toggleLauncher();
+     }
+ }

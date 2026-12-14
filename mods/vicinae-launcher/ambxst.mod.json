@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 1,
+  "id": "local.vicinae-launcher",
+  "name": "Vicinae як Пуск",
+  "version": "1.0.1",
+  "description": "Відкриває Vicinae з клавіші запуску й кнопки Пуск ліворуч на панелі.",
+  "author": "Local",
+  "license": "AGPL-3.0-only",
+  "commands": ["vicinae"],
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.4.2 <1.5.0",
+    "testedBaseCommits": ["bbef2ed289b60f5730f3c3e04d6c72a610efae69"]
+  },
+  "operations": [
+    {
+      "type": "patch",
+      "source": "vicinae-launcher.patch"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+diff --git a/modules/bar/clock/Clock.qml b/modules/bar/clock/Clock.qml
+index 993046877e31d5d863280d0f83c21471a0a4efc7..90a2ac673b5508d88d20c86cf3e8f199a147fb3f 100644
+--- a/modules/bar/clock/Clock.qml
++++ b/modules/bar/clock/Clock.qml
+@@ -29,6 +29,8 @@
+     property bool popupOpen: clockPopup.isOpen
+ 
+     readonly property bool weatherAvailable: WeatherService.dataAvailable
++    readonly property string weatherTemperature: weatherAvailable && Number.isFinite(WeatherService.currentTemp)
++        ? Math.round(WeatherService.currentTemp) + "°" + Config.weather.unit : ""
+ 
+     Layout.preferredWidth: vertical ? 36 : buttonBg.implicitWidth
+     Layout.preferredHeight: vertical ? buttonBg.implicitHeight : 36
+@@ -79,6 +81,15 @@
+                 font.pixelSize: root.weatherAvailable ? 16 : Config.theme.fontSize
+                 font.family: root.weatherAvailable ? Config.theme.font : Config.theme.font
+                 font.bold: !root.weatherAvailable
++            }
++
++            Text {
++                visible: root.weatherTemperature !== ""
++                text: root.weatherTemperature
++                color: dayDisplay.color
++                font.pixelSize: Config.theme.fontSize
++                font.family: Config.theme.font
++                font.bold: true
+             }
+ 
+             Separator {
+@@ -113,6 +124,20 @@
+                 horizontalAlignment: Text.AlignHCenter
+                 wrapMode: Text.NoWrap
+                 Layout.alignment: Qt.AlignHCenter
++            }
++
++            Text {
++                visible: root.weatherTemperature !== ""
++                text: root.weatherTemperature
++                color: dayDisplayV.color
++                font.pixelSize: Config.theme.fontSize
++                font.family: Config.theme.font
++                font.bold: true
++                fontSizeMode: Text.HorizontalFit
++                minimumPixelSize: 7
++                horizontalAlignment: Text.AlignHCenter
++                Layout.alignment: Qt.AlignHCenter
++                Layout.maximumWidth: Math.max(1, buttonBg.width - 4)
+             }
+ 
+             Separator {

@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 1,
+  "id": "local.dashboard-button",
+  "name": "Кнопка дашборда",
+  "version": "1.0.1",
+  "description": "Додає кнопку показу дашборда поруч із кнопкою живлення на панелі Ambxst.",
+  "author": "Local",
+  "license": "AGPL-3.0-only",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.4.2 <1.5.0",
+    "testedBaseCommits": ["bbef2ed289b60f5730f3c3e04d6c72a610efae69"]
+  },
+  "operations": [
+    {
+      "type": "patch",
+      "source": "dashboard-button.patch"
+    }
+  ]
+}
